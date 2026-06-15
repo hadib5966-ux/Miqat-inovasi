@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المحطة ١ — المِيقَات | رحلة مباركة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300..800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#1B1815; --night-2:#262019; --gold:#C9A227; --gold-light:#E9CE7E;
+    --cream:#F6EFE1; --sand:#D9C5A0; --teal:#1F6E69; --teal-light:#4DA39C;
+    --terracotta:#B65A33; --ink:#2A2520; --line:rgba(233,206,126,0.18);
+    --bad:#C5564B; --good:#4DA39C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Cairo', sans-serif; background-color:var(--night);
+    background-image:
+      radial-gradient(circle at 18% 8%, rgba(201,162,39,0.10), transparent 45%),
+      radial-gradient(circle at 88% 80%, rgba(31,110,105,0.14), transparent 45%);
+    color:var(--cream); min-height:100vh; line-height:1.7;
+  }
+  .pattern{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.05;
+    background-image:
+      repeating-linear-gradient(45deg, var(--gold-light) 0 1px, transparent 1px 38px),
+      repeating-linear-gradient(-45deg, var(--gold-light) 0 1px, transparent 1px 38px);
+  }
+  .wrap{position:relative; z-index:1; max-width:880px; margin:0 auto; padding:28px 20px 80px;}
+
+  /* mini journey path */
+  .mini-path{display:flex; align-items:center; justify-content:center; margin-bottom:30px; flex-wrap:nowrap;}
+  .mini-node{
+    width:13px; height:13px; border-radius:50%; border:2px solid var(--gold);
+    background:var(--night-2); flex-shrink:0; position:relative;
+  }
+  .mini-node.done{background:var(--gold);}
+  .mini-node.current{
+    width:22px; height:22px; background:var(--gold-light);
+    box-shadow:0 0 14px rgba(201,162,39,0.7); border-color:var(--gold-light);
+  }
+  .mini-line{flex:1; max-width:34px; height:2px; background:var(--gold); opacity:0.35;}
+
+  /* top nav */
+  .topnav{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.85rem;}
+  .topnav a{color:var(--sand); text-decoration:none; border-bottom:1px dashed var(--line); padding-bottom:2px;}
+  .topnav a:hover{color:var(--gold-light);}
+
+  /* header */
+  .station-head{text-align:center; padding:18px 0 26px;}
+  .eyebrow{font-size:0.75rem; letter-spacing:0.32em; text-transform:uppercase; color:var(--gold-light); font-weight:600; margin-bottom:12px;}
+  h1.title{font-family:'Reem Kufi', sans-serif; font-size:clamp(2.4rem,9vw,4rem); color:var(--gold-light); text-shadow:0 0 26px rgba(201,162,39,0.32); margin-bottom:6px;}
+  .translit{color:var(--teal-light); font-size:1.1rem; font-style:italic; margin-bottom:4px;}
+  .meaning{color:var(--sand); font-size:1rem;}
+
+  /* narrative */
+  .narrative{
+    background:var(--night-2); border:1px solid var(--line); border-radius:16px;
+    padding:22px 26px; margin:26px 0;
+  }
+  .narrative .ar{font-family:'Amiri', serif; font-size:1.35rem; color:var(--cream); margin-bottom:12px; text-align:justify;}
+  .narrative .ms{font-size:0.95rem; color:var(--sand); direction:ltr;}
+
+  /* section titles */
+  .sec-title{display:flex; align-items:baseline; gap:12px; margin:42px 0 18px; flex-wrap:wrap;}
+  .sec-title .ar{font-family:'Reem Kufi', sans-serif; font-size:1.6rem; color:var(--gold-light);}
+  .sec-title .ms{font-size:0.85rem; color:var(--sand);}
+  .sec-title::after{content:''; flex:1; height:1px; background:var(--line); align-self:center;}
+
+  /* vocab grid */
+  .vocab-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:16px;}
+  .vocab-card{
+    background:var(--night-2); border:1px solid var(--line); border-radius:16px;
+    padding:20px 14px; text-align:center; transition:transform .3s, border-color .3s, box-shadow .3s;
+  }
+  .vocab-card:hover{transform:translateY(-5px); border-color:var(--gold); box-shadow:0 10px 24px rgba(0,0,0,0.25);}
+  .vocab-icon{width:38px; height:38px; color:var(--gold-light); margin:0 auto 12px;}
+  .vocab-icon svg{width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;}
+  .vocab-ar{font-family:'Amiri', serif; font-size:1.7rem; color:var(--cream); margin-bottom:4px;}
+  .vocab-translit{font-size:0.78rem; color:var(--teal-light); font-style:italic; margin-bottom:6px;}
+  .vocab-ms{font-size:0.92rem; color:var(--sand);}
+
+  /* activity panels */
+  .panel{background:var(--night-2); border:1px solid var(--line); border-radius:16px; padding:24px;}
+  .panel-instructions{font-size:0.92rem; color:var(--sand); margin-bottom:18px;}
+  .panel-instructions .ar{font-family:'Amiri', serif; font-size:1.15rem; color:var(--cream); display:block; margin-bottom:6px;}
+
+  /* matching game */
+  .match-game{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .match-col{display:flex; flex-direction:column; gap:10px;}
+  .match-item{
+    font-family:'Cairo', sans-serif; font-size:0.98rem; text-align:center;
+    background:var(--night); color:var(--cream); border:1.5px solid var(--line);
+    border-radius:10px; padding:12px 10px; cursor:pointer; transition:all .2s;
+  }
+  .match-col:first-child .match-item{font-family:'Amiri', serif; font-size:1.25rem;}
+  .match-item:hover{border-color:var(--gold-light);}
+  .match-item.selected{border-color:var(--gold-light); background:rgba(201,162,39,0.14);}
+  .match-item.matched{border-color:var(--good); background:rgba(77,163,156,0.18); color:var(--good); cursor:default;}
+  .match-item.wrong{border-color:var(--bad); background:rgba(197,86,75,0.15);}
+  .match-status{margin-top:16px; text-align:center; font-size:0.9rem; color:var(--sand);}
+  .match-status b{color:var(--gold-light); font-size:1.05rem;}
+
+  /* fill blank */
+  .fill-sentence{
+    font-family:'Amiri', serif; font-size:1.45rem; line-height:2.4; text-align:center;
+    color:var(--cream); margin-bottom:22px; direction:rtl;
+  }
+  .blank{
+    display:inline-block; min-width:90px; padding:2px 10px; margin:0 4px;
+    border-bottom:2px solid var(--gold); color:var(--gold-light); font-weight:700;
+  }
+  .blank.filled{border-bottom:2px solid var(--good); color:var(--good);}
+  .word-bank{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
+  .bank-item{
+    font-family:'Amiri', serif; font-size:1.2rem;
+    background:var(--night); color:var(--gold-light); border:1.5px solid var(--line);
+    border-radius:10px; padding:8px 18px; cursor:pointer; transition:all .2s;
+  }
+  .bank-item:hover{border-color:var(--gold-light);}
+  .bank-item.used{opacity:0.3; cursor:default; border-color:var(--good); color:var(--good);}
+  .bank-item.shake{animation:shake .4s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+
+  /* unlock panel */
+  .unlock-panel{
+    margin-top:40px; text-align:center; padding:28px;
+    background:var(--night-2); border:1px solid var(--line); border-radius:18px;
+    transition:border-color .4s, box-shadow .4s;
+  }
+  .unlock-panel .star8{width:54px; height:54px; margin:0 auto 12px; color:var(--line); transition:color .4s, transform .4s;}
+  .unlock-panel .star8 svg{width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.4; stroke-linejoin:round;}
+  .unlock-panel .ar{font-family:'Reem Kufi', sans-serif; font-size:1.2rem; color:var(--sand); margin-bottom:4px; transition:color .4s;}
+  .unlock-panel .ms{font-size:0.85rem; color:var(--sand); opacity:0.8;}
+  .unlock-panel.unlocked{border-color:var(--gold); box-shadow:0 0 32px rgba(201,162,39,0.25);}
+  .unlock-panel.unlocked .star8{color:var(--gold-light); transform:rotate(20deg) scale(1.08);}
+  .unlock-panel.unlocked .ar{color:var(--gold-light);}
+
+  .nav-buttons{display:flex; justify-content:space-between; gap:14px; margin-top:24px; flex-wrap:wrap;}
+  .btn{
+    font-family:'Cairo', sans-serif; font-weight:700; font-size:0.98rem;
+    text-decoration:none; border-radius:12px; padding:13px 26px; display:inline-block;
+    transition:all .25s;
+  }
+  .btn-prev{color:var(--sand); border:1.5px solid var(--line);}
+  .btn-prev:hover{border-color:var(--gold-light); color:var(--gold-light);}
+  .btn-next{
+    color:var(--night); background:linear-gradient(135deg, var(--gold-light), var(--gold));
+    box-shadow:0 8px 22px rgba(201,162,39,0.25); margin-right:auto;
+  }
+  .btn-next.disabled{
+    background:var(--night); color:var(--sand); opacity:0.4; pointer-events:none;
+    box-shadow:none; border:1.5px solid var(--line);
+  }
+  .btn-next:not(.disabled):hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(201,162,39,0.4);}
+
+  footer{text-align:center; margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--sand); font-size:0.8rem;}
+</style>
+</head>
+<body>
+<div class="pattern"></div>
+<div class="wrap">
+
+  <div class="topnav">
+    <a href="index.html">→ خَرِيطَة الرِّحْلَة · Peta Perjalanan</a>
+    <span style="color:var(--gold-light);">١ / ٨</span>
+  </div>
+
+  <div class="mini-path" aria-hidden="true">
+    <div class="mini-node current"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+    <div class="mini-line"></div>
+    <div class="mini-node"></div>
+  </div>
+
+  <header class="station-head">
+    <div class="eyebrow">المحطة الأولى · Stesen Satu</div>
+    <h1 class="title">المِيقَات</h1>
+    <div class="translit">al-Mīqāt</div>
+    <div class="meaning">Sempadan permulaan ihram</div>
+  </header>
+
+  <section class="narrative">
+    <p class="ar">يَبْدَأُ الحَاجُّ رِحْلَتَهُ مِنَ المِيقَات، حَيْثُ يَرْتَدِي مَلَابِسَ الإِحْرَام، وَيَنْوِي الحَجَّ أَوِ العُمْرَة، ثُمَّ يَقُولُ التَّلْبِيَةَ مُعَبِّرًا عَنْ تَلَبِيَتِهِ لِنِدَاءِ اللهِ تَعَالَى.</p>
+    <p class="ms">Jemaah haji memulakan perjalanannya dari Miqat. Di sinilah dia memakai pakaian ihram, membuat niat untuk haji atau umrah, kemudian melafazkan talbiah sebagai ungkapan menyahut seruan Allah Taala.</p>
+  </section>
+
+  <div class="sec-title"><span class="ar">المُفْرَدَات</span><span class="ms">Kosa Kata</span></div>
+  <div class="vocab-grid">
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><path d="M6 3c0 4-2 6-2 11a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4c0-5-2-7-2-11"/><path d="M9 3a3 3 0 0 0 6 0"/></svg></div>
+      <div class="vocab-ar">الإِحْرَام</div>
+      <div class="vocab-translit">al-Iḥrām</div>
+      <div class="vocab-ms">Pakaian &amp; niat ihram</div>
+    </div>
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9.2C1.7 8.6 3.6 5.5 6.7 5.5c2 0 3.4 1.2 5.3 3.3 1.9-2.1 3.3-3.3 5.3-3.3 3.1 0 5 3.1 3.7 6.3-2 4.7-9 9.2-9 9.2z"/></svg></div>
+      <div class="vocab-ar">النِّيَّة</div>
+      <div class="vocab-translit">an-Niyyah</div>
+      <div class="vocab-ms">Niat</div>
+    </div>
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><path d="M3 18v-6a8 8 0 0 1 16 0v6"/><path d="M3 18a2 2 0 0 0 2 2h1v-6H4a1 1 0 0 0-1 1z"/><path d="M21 18a2 2 0 0 1-2 2h-1v-6h2a1 1 0 0 1 1 1z"/></svg></div>
+      <div class="vocab-ar">التَّلْبِيَة</div>
+      <div class="vocab-translit">at-Talbiyah</div>
+      <div class="vocab-ms">Lafaz Talbiah</div>
+    </div>
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><path d="M5 22V3"/><path d="M5 4h13l-3 4 3 4H5"/></svg></div>
+      <div class="vocab-ar">المِيقَات</div>
+      <div class="vocab-translit">al-Mīqāt</div>
+      <div class="vocab-ms">Sempadan ihram</div>
+    </div>
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></div>
+      <div class="vocab-ar">الحَاجُّ</div>
+      <div class="vocab-translit">al-Ḥājj</div>
+      <div class="vocab-ms">Jemaah haji (lelaki)</div>
+    </div>
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><path d="M12 3c-2.5 0-4 1.8-4 4.2 0 2 1 3.3 1 3.3s-4 .6-4 4.5V18h14v-3c0-3.9-4-4.5-4-4.5s1-1.3 1-3.3C16 4.8 14.5 3 12 3z"/></svg></div>
+      <div class="vocab-ar">الحَاجَّة</div>
+      <div class="vocab-translit">al-Ḥājjah</div>
+      <div class="vocab-ms">Jemaah haji (perempuan)</div>
+    </div>
+    <div class="vocab-card">
+      <div class="vocab-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 13H5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></div>
+      <div class="vocab-ar">الاِسْتِعْدَاد</div>
+      <div class="vocab-translit">al-Isti‘dād</div>
+      <div class="vocab-ms">Persediaan</div>
+    </div>
+  </div>
+
+  <div class="sec-title"><span class="ar">طَابِق المُفْرَدَات</span><span class="ms">Aktiviti 1 — Padankan Perkataan</span></div>
+  <div class="panel">
+    <div class="panel-instructions">
+      <span class="ar">اِنْقُرْ عَلَى كَلِمَةٍ عَرَبِيَّةٍ ثُمَّ عَلَى مَعْنَاهَا الصَّحِيحِ بِاللُّغَةِ المَلَايَوِيَّة.</span>
+      Klik satu perkataan Arab, kemudian klik makna Melayu yang sepadan.
+    </div>
+    <div class="match-game">
+      <div class="match-col" id="col-ar"></div>
+      <div class="match-col" id="col-ms"></div>
+    </div>
+    <div class="match-status">النتيجة · Skor: <b id="score-match">0</b> / <span id="score-total">7</span></div>
+  </div>
+
+  <div class="sec-title"><span class="ar">أَكْمِل التَّلْبِيَة</span><span class="ms">Aktiviti 2 — Lengkapkan Lafaz Talbiah</span></div>
+  <div class="panel">
+    <div class="panel-instructions">
+      <span class="ar">اِنْقُرْ عَلَى الكَلِمَاتِ بِالتَّرْتِيبِ الصَّحِيحِ لِإِكْمَالِ التَّلْبِيَة.</span>
+      Klik perkataan-perkataan mengikut urutan yang betul untuk melengkapkan lafaz talbiah.
+    </div>
+    <div class="fill-sentence">
+      لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا
+      <span class="blank" data-idx="0">______</span>
+      لَكَ لَبَّيْكَ، إِنَّ
+      <span class="blank" data-idx="1">______</span>
+      وَالنِّعْمَةَ لَكَ وَ
+      <span class="blank" data-idx="2">______</span>
+      ، لَا شَرِيكَ لَكَ
+    </div>
+    <div class="word-bank" id="word-bank"></div>
+  </div>
+
+  <div class="unlock-panel" id="unlock-panel">
+    <div class="star8"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 4.6L19 4.8l-1.6 4.8L22 12l-4.6 2.2L19 19.2 14 17.4 12 22l-2-4.6-5 1.8 1.6-4.8L2 12l4.6-2.2L5 4.8l4.8 1.8z"/></svg></div>
+    <div class="ar">مِفْتَاحُ المَحَطَّة</div>
+    <div class="ms">Kunci stesen — lengkapkan kedua-dua aktiviti untuk membuka stesen seterusnya</div>
+  </div>
+
+  <div class="nav-buttons">
+    <a class="btn btn-prev" href="index.html">→ العَوْدَة إِلَى الخَرِيطَة</a>
+    <a class="btn btn-next disabled" id="next-btn" href="station2_makkah.html">المَحَطَّة التَّالِيَة: مَكَّة المُكَرَّمَة ←</a>
+  </div>
+
+  <footer>رحلة مباركة — المحطة ١ من ٨</footer>
+</div>
+
+<script>
+  // ===== Activity 1: Matching =====
+  const pairs = [
+    {ar:"الإِحْرَام", ms:"Pakaian & niat ihram"},
+    {ar:"النِّيَّة", ms:"Niat"},
+    {ar:"التَّلْبِيَة", ms:"Lafaz Talbiah"},
+    {ar:"المِيقَات", ms:"Sempadan ihram"},
+    {ar:"الحَاجُّ", ms:"Jemaah haji (lelaki)"},
+    {ar:"الحَاجَّة", ms:"Jemaah haji (perempuan)"},
+    {ar:"الاِسْتِعْدَاد", ms:"Persediaan"}
+  ];
+  let selA=null, selB=null;
+  const matched=new Set();
+  let matchDone=false, fillDone=false;
+
+  function initMatch(){
+    const colA=document.getElementById('col-ar');
+    const colB=document.getElementById('col-ms');
+    document.getElementById('score-total').textContent=pairs.length;
+    pairs.forEach((p,i)=>{
+      const b=document.createElement('button');
+      b.className='match-item'; b.dataset.key=i; b.textContent=p.ar; b.type='button';
+      b.addEventListener('click',()=>selectItem(b,'a'));
+      colA.appendChild(b);
+    });
+    const shuffled=pairs.map((p,i)=>({ms:p.ms,key:i})).sort(()=>Math.random()-0.5);
+    shuffled.forEach(p=>{
+      const b=document.createElement('button');
+      b.className='match-item'; b.dataset.key=p.key; b.textContent=p.ms; b.type='button';
+      b.addEventListener('click',()=>selectItem(b,'b'));
+      colB.appendChild(b);
+    });
+  }
+  function selectItem(btn,side){
+    if(btn.classList.contains('matched')) return;
+    if(side==='a'){
+      if(selA) selA.classList.remove('selected');
+      selA=btn; btn.classList.add('selected');
+    }else{
+      if(selB) selB.classList.remove('selected');
+      selB=btn; btn.classList.add('selected');
+    }
+    if(selA && selB){
+      if(selA.dataset.key===selB.dataset.key){
+        selA.classList.add('matched'); selB.classList.add('matched');
+        selA.classList.remove('selected'); selB.classList.remove('selected');
+        matched.add(selA.dataset.key);
+        document.getElementById('score-match').textContent=matched.size;
+        selA=null; selB=null;
+        if(matched.size===pairs.length){ matchDone=true; checkUnlock(); }
+      }else{
+        selA.classList.add('wrong'); selB.classList.add('wrong');
+        const a=selA,b=selB;
+        setTimeout(()=>{
+          a.classList.remove('selected','wrong');
+          b.classList.remove('selected','wrong');
+        },550);
+        selA=null; selB=null;
+      }
+    }
+  }
+
+  // ===== Activity 2: Fill in the blank =====
+  const blankAnswers=["شَرِيكَ","الْحَمْدَ","الْمُلْكَ"];
+  const bankWords=["شَرِيكَ","الْحَمْدَ","الْمُلْكَ","الرَّحْمَة","الجَنَّة"].sort(()=>Math.random()-0.5);
+  let nextBlank=0;
+  function initFill(){
+    const bank=document.getElementById('word-bank');
+    bankWords.forEach(w=>{
+      const b=document.createElement('button');
+      b.className='bank-item'; b.textContent=w; b.type='button';
+      b.addEventListener('click',()=>tryFill(b,w));
+      bank.appendChild(b);
+    });
+  }
+  function tryFill(btn,word){
+    if(btn.disabled) return;
+    const blanks=document.querySelectorAll('.blank');
+    if(nextBlank>=blanks.length) return;
+    if(word===blankAnswers[nextBlank]){
+      blanks[nextBlank].textContent=word;
+      blanks[nextBlank].classList.add('filled');
+      btn.disabled=true; btn.classList.add('used');
+      nextBlank++;
+      if(nextBlank===blankAnswers.length){ fillDone=true; checkUnlock(); }
+    }else{
+      btn.classList.add('shake');
+      setTimeout(()=>btn.classList.remove('shake'),400);
+    }
+  }
+
+  function checkUnlock(){
+    if(matchDone && fillDone){
+      document.getElementById('unlock-panel').classList.add('unlocked');
+      document.getElementById('next-btn').classList.remove('disabled');
+    }
+  }
+
+  initMatch();
+  initFill();
+</script>
+</body>
+</html>
